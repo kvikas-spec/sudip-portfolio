@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudip Yadav — HVAC & BMS Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* =========================================
+   DESIGN TOKENS
+   ========================================= */
+:root {
+  --forest:   #0F766E;
+  --emerald:  #10B981;
+  --cyan:     #06B6D4;
+  --navy:     #071426;
+  --navy-mid: #0D1F3C;
+  --navy-lite:#122444;
+  --white:    #FFFFFF;
+  --glass:    rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.10);
+  --text-dim: rgba(255,255,255,0.55);
+  --glow-green: 0 0 30px rgba(16,185,129,0.35);
+  --glow-cyan:  0 0 30px rgba(6,182,212,0.35);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb { background: var(--forest); border-radius: 3px; }
+
+/* =========================================
+   CANVAS BACKGROUND
+   ========================================= */
+#bgCanvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  opacity: 0.6;
+}
+
+/* =========================================
+   NAV
+   ========================================= */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 5%;
+  background: rgba(7,20,38,0.7);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: background 0.3s;
+}
+
+.nav-logo {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--emerald);
+  letter-spacing: 0.15em;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--cyan); }
+
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  color: var(--text-dim); text-decoration: none;
+  font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+  font-weight: 500; transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--emerald); }
+
+.nav-cta {
+  padding: 0.5rem 1.4rem;
+  border: 1px solid var(--emerald);
+  border-radius: 2rem;
+  color: var(--emerald) !important;
+  transition: background 0.3s, color 0.3s !important;
+}
+.nav-cta:hover { background: var(--emerald); color: var(--navy) !important; }
+
+.hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--emerald); border-radius: 2px; transition: 0.3s;
+}
+
+/* =========================================
+   HERO
+   ========================================= */
+#hero {
+  position: relative; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 6rem 5% 3rem;
+  overflow: hidden; z-index: 1;
+}
+
+.hero-bg-grid {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(15,118,110,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,118,110,0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridShift 20s linear infinite;
+}
+@keyframes gridShift { 0%{background-position:0 0} 100%{background-position:60px 60px} }
+
+#heroCanvas {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 780px; text-align: center;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem; letter-spacing: 0.25em;
+  color: var(--cyan); text-transform: uppercase;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid rgba(6,182,212,0.3);
+  border-radius: 2rem; margin-bottom: 1.5rem;
+  background: rgba(6,182,212,0.05);
+}
+
+.hero-name {
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.6rem;
+  background: linear-gradient(135deg, #fff 30%, var(--emerald) 70%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-title {
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 1.8vw, 1rem);
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  margin-bottom: 1.2rem;
+  text-transform: uppercase;
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: rgba(255,255,255,0.75);
+  max-width: 560px; margin: 0 auto 2.5rem;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+.hero-btns {
+  display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;
+}
+
+.btn-primary {
+  padding: 0.85rem 2.2rem;
+  background: linear-gradient(135deg, var(--forest), var(--emerald));
+  color: #fff; border: none; border-radius: 3rem;
+  font-family: var(--font-display); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;
+  box-shadow: 0 0 25px rgba(16,185,129,0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.05em;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(16,185,129,0.6); }
+
+.btn-outline {
+  padding: 0.85rem 2.2rem;
+  background: transparent;
+  color: var(--cyan); border: 1px solid rgba(6,182,212,0.5);
+  border-radius: 3rem; font-family: var(--font-display); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  letter-spacing: 0.05em;
+}
+.btn-outline:hover { background: rgba(6,182,212,0.1); border-color: var(--cyan); transform: translateY(-2px); }
+
+.hero-scroll {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  color: var(--text-dim); font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+  z-index: 2;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--emerald), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* =========================================
+   SECTIONS SHARED
+   ========================================= */
+section { position: relative; z-index: 1; }
+
+.section-inner { max-width: 1200px; margin: 0 auto; padding: 5rem 5%; }
+
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 0.75rem;
+}
+
+.section-heading {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;
+  margin-bottom: 1.2rem;
+}
+
+.section-heading em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--emerald), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.section-desc {
+  color: var(--text-dim); font-size: 1.05rem; max-width: 580px;
+  font-weight: 300; line-height: 1.8;
+}
+
+/* Reveal animations */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.15s; }
+.reveal-delay-2 { transition-delay: 0.3s; }
+.reveal-delay-3 { transition-delay: 0.45s; }
+.reveal-delay-4 { transition-delay: 0.6s; }
+
+/* =========================================
+   ABOUT / STATS
+   ========================================= */
+#about { background: rgba(13,31,60,0.4); }
+
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+}
+
+.about-visual {
+  position: relative;
+  width: 100%; aspect-ratio: 1;
+  max-width: 420px;
+}
+
+.about-ring {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(16,185,129,0.15);
+  animation: spin 20s linear infinite;
+}
+.about-ring:nth-child(2) {
+  inset: 15%; border-color: rgba(6,182,212,0.15);
+  animation-direction: reverse; animation-duration: 15s;
+}
+.about-ring:nth-child(3) { inset: 30%; border-color: rgba(15,118,110,0.25); animation-duration: 10s; }
+
+.about-center {
+  position: absolute; inset: 30%;
+  background: linear-gradient(135deg, var(--forest), var(--navy-mid));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--glow-green);
+}
+
+.about-center svg { width: 60%; height: 60%; }
+
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem; margin-top: 2.5rem;
+}
+
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.2rem; padding: 1.5rem 1rem;
+  text-align: center; backdrop-filter: blur(20px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.stat-card:hover { border-color: rgba(16,185,129,0.4); box-shadow: var(--glow-green); }
+
+.stat-num {
+  font-size: 2.5rem; font-weight: 700; line-height: 1;
+  background: linear-gradient(135deg, var(--emerald), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.stat-label {
+  font-size: 0.75rem; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.4rem;
+}
+
+/* =========================================
+   HVAC ANIMATION SECTION
+   ========================================= */
+#hvac-viz {
+  padding: 0;
+  overflow: hidden;
+}
+
+.hvac-wrapper {
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy-mid) 50%, var(--navy) 100%);
+  padding: 5rem 5%;
+}
+
+#hvacCanvas {
+  display: block;
+  width: 100%; max-width: 900px;
+  margin: 3rem auto 0;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(16,185,129,0.2);
+  box-shadow: 0 0 60px rgba(6,182,212,0.1);
+}
+
+/* =========================================
+   SKILLS
+   ========================================= */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+
+.skill-cat {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem; padding: 2rem;
+  backdrop-filter: blur(20px);
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  position: relative; overflow: hidden;
+}
+.skill-cat::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.skill-cat:hover { transform: translateY(-6px); border-color: rgba(16,185,129,0.35); box-shadow: var(--glow-green); }
+.skill-cat:hover::before { opacity: 1; }
+
+.skill-cat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--forest), var(--emerald));
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1rem; font-size: 1.4rem;
+}
+
+.skill-cat-title {
+  font-size: 1rem; font-weight: 600; margin-bottom: 1rem;
+  color: var(--white);
+}
+
+.skill-tag {
+  display: inline-block;
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.2);
+  color: rgba(255,255,255,0.8);
+  font-size: 0.75rem; padding: 0.3rem 0.75rem;
+  border-radius: 2rem; margin: 0.2rem;
+  font-family: var(--font-mono);
+  transition: background 0.2s, border-color 0.2s;
+}
+.skill-tag:hover { background: rgba(16,185,129,0.2); border-color: var(--emerald); }
+
+/* =========================================
+   PROJECTS
+   ========================================= */
+#projects { background: rgba(13,31,60,0.3); }
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+
+.project-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 1.5rem; padding: 2rem;
+  backdrop-filter: blur(20px);
+  position: relative; overflow: hidden;
+  transition: transform 0.4s, border-color 0.3s, box-shadow 0.3s;
+  cursor: default;
+}
+.project-card::after {
+  content: '';
+  position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(16,185,129,0.07) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.project-card:hover { transform: translateY(-8px) scale(1.01); border-color: rgba(6,182,212,0.35); box-shadow: var(--glow-cyan); }
+.project-card:hover::after { opacity: 1; }
+
+.project-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem; color: var(--cyan); letter-spacing: 0.2em;
+  margin-bottom: 0.75rem;
+}
+
+.project-name {
+  font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem;
+}
+
+.project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+
+.project-tag {
+  font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 2rem;
+  font-family: var(--font-mono);
+  background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2);
+  color: var(--cyan);
+}
+
+.project-indicator {
+  position: absolute; top: 2rem; right: 2rem;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
+
+/* =========================================
+   TIMELINE
+   ========================================= */
+.timeline { position: relative; margin-top: 3rem; padding-left: 2rem; }
+
+.timeline::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(to bottom, var(--emerald), var(--cyan), transparent);
+  border-radius: 2px;
+}
+
+.timeline-item {
+  position: relative; padding: 0 0 3rem 2.5rem;
+}
+
+.timeline-dot {
+  position: absolute; left: -2rem; top: 0.35rem;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--emerald);
+  border: 2px solid var(--navy);
+  box-shadow: 0 0 14px var(--emerald);
+  transform: translateX(calc(-50% + 1px));
+}
+
+.timeline-period {
+  font-family: var(--font-mono);
+  font-size: 0.72rem; color: var(--cyan); letter-spacing: 0.12em;
+  margin-bottom: 0.4rem;
+}
+
+.timeline-role {
+  font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem;
+}
+
+.timeline-company {
+  font-size: 0.9rem; color: var(--text-dim); font-weight: 400;
+}
+
+.timeline-body {
+  margin-top: 0.75rem;
+  font-size: 0.9rem; color: rgba(255,255,255,0.6); line-height: 1.7;
+}
+
+/* =========================================
+   TECH ORBIT
+   ========================================= */
+#technologies { background: rgba(13,31,60,0.4); }
+
+.orbit-scene {
+  position: relative;
+  width: 400px; height: 400px; margin: 4rem auto 0;
+}
+
+.orbit-center {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--forest), var(--emerald));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; box-shadow: var(--glow-green);
+  z-index: 2;
+}
+
+.orbit-ring {
+  position: absolute; top: 50%; left: 50%;
+  border-radius: 50%; border: 1px dashed rgba(16,185,129,0.2);
+  transform: translate(-50%, -50%);
+}
+.orbit-ring-1 { width: 200px; height: 200px; animation: spin 12s linear infinite; }
+.orbit-ring-2 { width: 310px; height: 310px; animation: spin 20s linear infinite reverse; }
+.orbit-ring-3 { width: 400px; height: 400px; animation: spin 30s linear infinite; }
+
+.orbit-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  cursor: default; transition: box-shadow 0.3s, border-color 0.3s;
+  text-align: center;
+}
+.orbit-item:hover { border-color: var(--emerald); box-shadow: var(--glow-green); }
+
+.orbit-item span {
+  display: block; font-family: var(--font-mono); font-size: 0.5rem;
+  color: var(--cyan); margin-top: 2px;
+}
+
+/* =========================================
+   CONTACT
+   ========================================= */
+#contact { background: linear-gradient(180deg, transparent, rgba(15,118,110,0.06)); }
+
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1.2fr;
+  gap: 4rem; align-items: start; margin-top: 3rem;
+}
+
+.contact-info-card {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 1.5rem; padding: 2.5rem;
+  backdrop-filter: blur(20px);
+}
+
+.contact-item {
+  display: flex; gap: 1rem; align-items: flex-start;
+  padding: 1.2rem 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.contact-item:last-child { border-bottom: none; }
+
+.contact-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--forest), var(--emerald));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+
+.contact-label {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  color: var(--cyan); text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 0.2rem;
+}
+
+.contact-value { font-size: 0.9rem; color: rgba(255,255,255,0.85); }
+
+/* Contact Form */
+.contact-form {
+  background: var(--glass); border: 1px solid var(--glass-border);
+  border-radius: 1.5rem; padding: 2.5rem;
+  backdrop-filter: blur(20px);
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block; font-size: 0.75rem; font-family: var(--font-mono);
+  color: var(--cyan); text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%; padding: 0.75rem 1rem;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.75rem; color: var(--white);
+  font-family: var(--font-display); font-size: 0.9rem;
+  outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+  resize: vertical;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+}
+.form-group textarea { min-height: 120px; }
+.form-group select option { background: var(--navy-mid); }
+
+.form-submit {
+  width: 100%; padding: 0.9rem;
+  background: linear-gradient(135deg, var(--forest), var(--emerald));
+  color: #fff; border: none; border-radius: 3rem;
+  font-family: var(--font-display); font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.08em;
+  box-shadow: 0 0 20px rgba(16,185,129,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.form-submit:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(16,185,129,0.5); }
+
+/* =========================================
+   FOOTER
+   ========================================= */
+footer {
+  background: rgba(7,20,38,0.95);
+  border-top: 1px solid var(--glass-border);
+  padding: 2rem 5%; z-index: 1; position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+
+.footer-copy {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--text-dim); letter-spacing: 0.05em;
+}
+
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--text-dim); text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--emerald); }
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-visual { display: none; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(7,20,38,0.97); backdrop-filter: blur(20px);
+    padding: 2rem; border-bottom: 1px solid var(--glass-border);
+  }
+  .hamburger { display: flex; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .orbit-scene { width: 280px; height: 280px; }
+  .orbit-ring-1 { width: 150px; height: 150px; }
+  .orbit-ring-2 { width: 220px; height: 220px; }
+  .orbit-ring-3 { width: 280px; height: 280px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Gear icons inline SVG via CSS */
+.gear-svg { display: inline-block; }
+
+/* floating gears decoration */
+.deco-gear {
+  position: absolute; opacity: 0.04; pointer-events: none;
+  animation: spin 30s linear infinite;
+}
+.deco-gear:nth-child(odd) { animation-direction: reverse; animation-duration: 22s; }
+
+</style>
+</head>
+<body>
+
+<!-- Background Canvas -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- =========== NAV =========== -->
+<nav id="mainNav">
+  <a class="nav-logo" href="#hero">SY<span>.</span>HVAC</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#timeline">Journey</a></li>
+    <li><a href="#technologies">Tech Stack</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- =========== HERO =========== -->
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">🌿 HVAC · BMS · Project Management</div>
+    <h1 class="hero-name">Sudip Yadav</h1>
+    <p class="hero-title">Mechanical Engineer &nbsp;|&nbsp; HVAC Design Engineer &nbsp;|&nbsp; BMS Project Manager</p>
+    <p class="hero-subtitle">Designing Smart, Sustainable and Energy-Efficient HVAC Systems for the Future.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        View Projects
+      </a>
+      <a href="#" class="btn-outline" onclick="alert('Resume download coming soon!')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17V3M6 11l6 6 6-6M20 21H4"/></svg>
+        Download Resume
+      </a>
+      <a href="#contact" class="btn-outline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Contact Me
+      </a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- =========== ABOUT =========== -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div>
+        <div class="section-label reveal">// Who I Am</div>
+        <h2 class="section-heading reveal reveal-delay-1">Turning <em>airflow</em> into architecture</h2>
+        <p class="section-desc reveal reveal-delay-2">
+          I'm a Mechanical Engineer with deep specialization in HVAC system design, BMS integration, validation, and commissioning for pharmaceutical, healthcare, research, and industrial facilities. My work sits at the intersection of precision engineering and sustainable building technology.
+        </p>
+        <div class="stats-row reveal reveal-delay-3">
+          <div class="stat-card">
+            <div class="stat-num" data-count="4">0</div>
+            <div class="stat-label">Years Experience</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" data-count="7">0</div>
+            <div class="stat-label">Major Projects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" data-count="6">0</div>
+            <div class="stat-label">Cities Served</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual reveal reveal-delay-2">
+        <div class="about-ring"></div>
+        <div class="about-ring"></div>
+        <div class="about-ring"></div>
+        <div class="about-center">
+          <!-- HVAC Fan SVG -->
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" id="aboutFan">
+            <circle cx="40" cy="40" r="38" stroke="#10B981" stroke-width="1" stroke-dasharray="4 4"/>
+            <circle cx="40" cy="40" r="6" fill="#10B981"/>
+            <!-- Blades -->
+            <path d="M40 34 Q44 20 38 12 Q34 25 40 34Z" fill="rgba(16,185,129,0.7)"/>
+            <path d="M46 40 Q60 36 68 38 Q55 42 46 40Z" fill="rgba(6,182,212,0.7)"/>
+            <path d="M40 46 Q36 60 42 68 Q46 55 40 46Z" fill="rgba(16,185,129,0.7)"/>
+            <path d="M34 40 Q20 44 12 42 Q25 38 34 40Z" fill="rgba(6,182,212,0.7)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== HVAC VISUALIZATION =========== -->
+<section id="hvac-viz">
+  <div class="hvac-wrapper">
+    <div class="section-inner" style="padding-bottom:0">
+      <div class="section-label reveal">// System Visualization</div>
+      <h2 class="section-heading reveal reveal-delay-1">Live <em>HVAC</em> Flow Model</h2>
+      <p class="section-desc reveal reveal-delay-2">An animated representation of a complete air handling and distribution system — from AHU intake to conditioned space delivery.</p>
+    </div>
+    <canvas id="hvacCanvas" width="900" height="420"></canvas>
+  </div>
+</section>
+
+<!-- =========== SKILLS =========== -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-label reveal">// Expertise</div>
+    <h2 class="section-heading reveal reveal-delay-1">Engineering <em>Capabilities</em></h2>
+    <p class="section-desc reveal reveal-delay-2">From heat load calculations to BMS ladder logic — a complete toolkit for smart building systems.</p>
+
+    <div class="skills-grid">
+      <div class="skill-cat reveal reveal-delay-1">
+        <div class="skill-cat-icon">🌬️</div>
+        <div class="skill-cat-title">HVAC Engineering</div>
+        <span class="skill-tag">HVAC System Design</span>
+        <span class="skill-tag">Heat Load Calculation</span>
+        <span class="skill-tag">Ducting Design</span>
+        <span class="skill-tag">Validation (DQ/IQ/OQ/PQ)</span>
+        <span class="skill-tag">Commissioning</span>
+        <span class="skill-tag">Cleanroom HVAC</span>
+        <span class="skill-tag">Air Balancing</span>
+      </div>
+      <div class="skill-cat reveal reveal-delay-2">
+        <div class="skill-cat-icon">⚙️</div>
+        <div class="skill-cat-title">Mechanical Design</div>
+        <span class="skill-tag">AutoCAD</span>
+        <span class="skill-tag">SolidWorks</span>
+        <span class="skill-tag">CATIA</span>
+        <span class="skill-tag">Piping Design</span>
+        <span class="skill-tag">Equipment Layout</span>
+        <span class="skill-tag">3D Modelling</span>
+      </div>
+      <div class="skill-cat reveal reveal-delay-3">
+        <div class="skill-cat-icon">🤖</div>
+        <div class="skill-cat-title">BMS & Automation</div>
+        <span class="skill-tag">Siemens PLC</span>
+        <span class="skill-tag">SCADA</span>
+        <span class="skill-tag">HMI Configuration</span>
+        <span class="skill-tag">Ladder Logic</span>
+        <span class="skill-tag">DDC Controls</span>
+        <span class="skill-tag">BACnet / Modbus</span>
+      </div>
+      <div class="skill-cat reveal reveal-delay-4">
+        <div class="skill-cat-icon">⚡</div>
+        <div class="skill-cat-title">Electrical Design</div>
+        <span class="skill-tag">LT Panel Design</span>
+        <span class="skill-tag">Power Wiring</span>
+        <span class="skill-tag">Control Wiring</span>
+        <span class="skill-tag">AutoCAD Electrical</span>
+        <span class="skill-tag">MCC Panels</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== PROJECTS =========== -->
+<section id="projects">
+  <div class="section-inner">
+    <div class="section-label reveal">// Delivered Work</div>
+    <h2 class="section-heading reveal reveal-delay-1">Project <em>Showcase</em></h2>
+    <p class="section-desc reveal reveal-delay-2">Landmark projects across pharmaceutical GMP, R&D, healthcare, and industrial sectors.</p>
+
+    <div class="projects-grid">
+      <!-- Card 1 -->
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-indicator"></div>
+        <div class="project-num">01 / FMCG</div>
+        <div class="project-name">Tata Consumer Products</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          HVAC system design and commissioning for food-grade manufacturing facility. Achieved precise temperature and humidity control in processing zones.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">HVAC Design</span>
+          <span class="project-tag">Commissioning</span>
+          <span class="project-tag">Cleanroom</span>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-indicator"></div>
+        <div class="project-num">02 / R&D</div>
+        <div class="project-name">MRF R&D Centre</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          Complete HVAC and BMS integration for R&D laboratories. Designed controlled environment systems for tyre materials research.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">BMS</span>
+          <span class="project-tag">Lab HVAC</span>
+          <span class="project-tag">SCADA</span>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-indicator"></div>
+        <div class="project-num">03 / HEALTHCARE</div>
+        <div class="project-name">Karkinos Cancer Diagnostics</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          Critical HVAC design for oncology diagnostic centre — negative pressure isolation rooms, HEPA filtration, and validated airflow patterns.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">Validation</span>
+          <span class="project-tag">HEPA</span>
+          <span class="project-tag">Critical HVAC</span>
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-indicator"></div>
+        <div class="project-num">04 / RESEARCH</div>
+        <div class="project-name">NIPER Hyderabad</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          National Institute of Pharmaceutical Education — pharma-grade HVAC with full GMP compliance, DQ/IQ/OQ/PQ documentation.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">GMP</span>
+          <span class="project-tag">DQ/IQ/OQ/PQ</span>
+          <span class="project-tag">Pharma HVAC</span>
+        </div>
+      </div>
+      <!-- Card 5 -->
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-indicator"></div>
+        <div class="project-num">05 / RESEARCH</div>
+        <div class="project-name">THSTI Laboratory</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          Translational Health Science & Technology Institute — BSL-2 laboratory HVAC with directional airflow, BMS monitoring, and emergency exhaust systems.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">BSL-2 Lab</span>
+          <span class="project-tag">BMS</span>
+          <span class="project-tag">Validation</span>
+        </div>
+      </div>
+      <!-- Card 6 -->
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-indicator"></div>
+        <div class="project-num">06 / ANIMAL FACILITY</div>
+        <div class="project-name">Small Animal House — Faridabad</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          HVAC for CPCSEA-compliant animal house — precise multi-zone temperature, humidity, and air change control with validated systems.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">CPCSEA</span>
+          <span class="project-tag">Multi-zone</span>
+          <span class="project-tag">Commissioned</span>
+        </div>
+      </div>
+      <!-- Card 7 -->
+      <div class="project-card reveal reveal-delay-1" style="grid-column: span 1">
+        <div class="project-indicator"></div>
+        <div class="project-num">07 / ENERGY</div>
+        <div class="project-name">LivGuard Engineering</div>
+        <p style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;line-height:1.6">
+          HVAC and BMS design for battery energy storage manufacturing — thermal management, dust-controlled environments, and PLC integration.
+        </p>
+        <div class="project-tags">
+          <span class="project-tag">BMS/PLC</span>
+          <span class="project-tag">Industrial HVAC</span>
+          <span class="project-tag">Thermal Mgmt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== TIMELINE =========== -->
+<section id="timeline" style="background: rgba(13,31,60,0.3)">
+  <div class="section-inner">
+    <div class="section-label reveal">// Experience</div>
+    <h2 class="section-heading reveal reveal-delay-1">Engineering <em>Journey</em></h2>
+    <p class="section-desc reveal reveal-delay-2">A career built on delivering complex, code-compliant HVAC and BMS projects from design to hand-over.</p>
+    <div class="timeline reveal reveal-delay-3">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-period">2021 – 2023</div>
+        <div class="timeline-role">HVAC Design Engineer</div>
+        <div class="timeline-company">Thermopharm Private Limited</div>
+        <div class="timeline-body">
+          Designed HVAC systems for pharmaceutical, healthcare, and research facilities. Responsibilities included heat load calculations, duct sizing, equipment selection, preparation of technical drawings in AutoCAD, and on-site commissioning support across multiple states.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--cyan);box-shadow:0 0 14px var(--cyan)"></div>
+        <div class="timeline-period" style="color:var(--emerald)">2023 – Present</div>
+        <div class="timeline-role">HVAC & BMS Project Manager</div>
+        <div class="timeline-company">Thermopharm Private Limited</div>
+        <div class="timeline-body">
+          Leading end-to-end project delivery for HVAC and BMS systems in GMP-compliant facilities. Manages client coordination, engineering teams, validation documentation (DQ/IQ/OQ/PQ), subcontractor oversight, and project timelines for critical infrastructure across India.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:rgba(255,255,255,0.3);box-shadow:none;border-color:rgba(255,255,255,0.2)"></div>
+        <div class="timeline-period">B.E. — Mechanical Engineering</div>
+        <div class="timeline-role">Academic Foundation</div>
+        <div class="timeline-company">Bachelor of Engineering</div>
+        <div class="timeline-body">
+          Core education in thermodynamics, fluid mechanics, heat transfer, and mechanical system design — the bedrock of all HVAC engineering practice.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== TECHNOLOGIES =========== -->
+<section id="technologies">
+  <div class="section-inner" style="text-align:center">
+    <div class="section-label reveal">// Tools of the Trade</div>
+    <h2 class="section-heading reveal reveal-delay-1"><em>Technology</em> Stack</h2>
+    <p class="section-desc reveal reveal-delay-2" style="margin:0 auto 0">
+      The software and platforms that power every design, simulation, and control system in my workflow.
+    </p>
+    <div class="orbit-scene reveal reveal-delay-2">
+      <div class="orbit-ring orbit-ring-1"></div>
+      <div class="orbit-ring orbit-ring-2"></div>
+      <div class="orbit-ring orbit-ring-3"></div>
+      <div class="orbit-center">🔧</div>
+      <!-- Ring 1 items -->
+      <div class="orbit-item" style="top:50%;left:calc(50% + 100px)" title="AutoCAD">
+        <div>📐<span>AutoCAD</span></div>
+      </div>
+      <div class="orbit-item" style="top:50%;left:calc(50% - 100px)" title="SolidWorks">
+        <div>⚙️<span>SolidWorks</span></div>
+      </div>
+      <!-- Ring 2 items -->
+      <div class="orbit-item" style="top:calc(50% - 155px);left:50%" title="CATIA">
+        <div>🛠<span>CATIA</span></div>
+      </div>
+      <div class="orbit-item" style="top:calc(50% + 155px);left:50%" title="SCADA">
+        <div>📊<span>SCADA</span></div>
+      </div>
+      <div class="orbit-item" style="top:calc(50% - 110px);left:calc(50% + 110px)" title="Siemens PLC">
+        <div>🤖<span>Siemens</span></div>
+      </div>
+      <div class="orbit-item" style="top:calc(50% + 110px);left:calc(50% - 110px)" title="HMI">
+        <div>🖥<span>HMI</span></div>
+      </div>
+      <!-- Ring 3 items -->
+      <div class="orbit-item" style="top:50%;left:calc(50% + 200px)" title="AutoCAD Electrical">
+        <div>⚡<span>ACE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== CONTACT =========== -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-label reveal">// Get in Touch</div>
+    <h2 class="section-heading reveal reveal-delay-1">Let's build something <em>smart</em></h2>
+    <p class="section-desc reveal reveal-delay-2">Have a project in mind? Whether it's a greenfield HVAC system or retrofitting an existing BMS — let's talk.</p>
+    <div class="contact-grid">
+      <div class="contact-info-card reveal reveal-delay-2">
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">sudip.yadav@hvacengineer.in</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-value">India — Available for projects nationwide</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-label">Availability</div>
+            <div class="contact-value">Open to new projects & consultancy</div>
+          </div>
+        </div>
+        <div style="margin-top:2rem">
+          <div class="section-label" style="margin-bottom:0.75rem">Specializations</div>
+          <div>
+            <span class="skill-tag">Pharma HVAC</span>
+            <span class="skill-tag">Healthcare</span>
+            <span class="skill-tag">Research Labs</span>
+            <span class="skill-tag">Industrial</span>
+            <span class="skill-tag">GMP Compliance</span>
+            <span class="skill-tag">BMS Integration</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form reveal reveal-delay-3">
+        <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:1.5rem">Send a Message</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Project Type</label>
+          <select>
+            <option value="">Select project type</option>
+            <option>Pharma / GMP HVAC</option>
+            <option>Healthcare / Hospital HVAC</option>
+            <option>Research Laboratory</option>
+            <option>Industrial HVAC</option>
+            <option>BMS Design & Integration</option>
+            <option>Commissioning & Validation</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea placeholder="Describe your project or inquiry..."></textarea>
+        </div>
+        <button class="form-submit" onclick="handleFormSubmit(this)">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== FOOTER =========== -->
+<footer>
+  <div class="footer-copy">© 2025 Sudip Yadav · HVAC & BMS Engineer</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<!-- =====================================================
+     JAVASCRIPT
+     ===================================================== -->
+<script>
+/* ---- NAV ---- */
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  nav.style.background = scrollY > 50 ? 'rgba(7,20,38,0.95)' : 'rgba(7,20,38,0.7)';
+});
+
+/* ---- REVEAL ON SCROLL ---- */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ---- COUNT-UP ANIMATION ---- */
+const countEls = document.querySelectorAll('[data-count]');
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = +el.dataset.count;
+    let cur = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = Math.floor(cur) + (target >= 10 ? '+' : '+');
+      if (cur >= target) clearInterval(timer);
+    }, 25);
+    countObserver.unobserve(el);
+  });
+}, { threshold: 0.5 });
+countEls.forEach(el => countObserver.observe(el));
+
+/* ---- BACKGROUND CANVAS (particles + lines) ---- */
+(function initBgCanvas() {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); init(); });
+
+  function mkParticle() {
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 1.5 + 0.5,
+      color: Math.random() > 0.5 ? '#10B981' : '#06B6D4',
+      alpha: Math.random() * 0.5 + 0.2
+    };
+  }
+
+  function init() { particles = Array.from({ length: 90 }, mkParticle); }
+  init();
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+
+      // draw particle
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    // draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = '#10B981';
+          ctx.globalAlpha = (1 - d / 120) * 0.08;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---- HERO CANVAS (gears, leaves, flow lines) ---- */
+(function initHeroCanvas() {
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  let gears = [], leaves = [], flowLines = [];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Gear
+  function drawGear(ctx, cx, cy, outerR, innerR, teeth, angle, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const r = i % 2 === 0 ? outerR : outerR * 0.75;
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.restore();
+  }
+
+  // Gears
+  gears = [
+    { x: 0.1, y: 0.25, r: 45, teeth: 10, speed: 0.008, color: '#10B981', angle: 0, alpha: 0.15 },
+    { x: 0.88, y: 0.3,  r: 30, teeth: 7,  speed: -0.012, color: '#06B6D4', angle: 0, alpha: 0.12 },
+    { x: 0.05, y: 0.75, r: 25, teeth: 6,  speed: 0.015, color: '#0F766E', angle: 0, alpha: 0.12 },
+    { x: 0.92, y: 0.7,  r: 40, teeth: 9,  speed: -0.01, color: '#10B981', angle: 0, alpha: 0.1 },
+  ];
+
+  // Leaves
+  for (let i = 0; i < 18; i++) {
+    leaves.push({
+      x: Math.random(), y: Math.random() * 0.8 + 0.1,
+      vx: (Math.random() * 0.2 + 0.05) * 0.001,
+      vy: (Math.random() - 0.5) * 0.0005,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.03,
+      size: Math.random() * 8 + 6,
+      alpha: Math.random() * 0.3 + 0.1,
+      color: Math.random() > 0.5 ? '#10B981' : '#0F766E'
+    });
+  }
+
+  // Flow lines (duct-like)
+  for (let i = 0; i < 6; i++) {
+    flowLines.push({
+      y: 0.15 + i * 0.12,
+      offset: Math.random() * 200,
+      speed: 0.5 + Math.random() * 0.5,
+      alpha: 0.05 + Math.random() * 0.05
+    });
+  }
+
+  function drawLeaf(ctx, lx, ly, size, angle, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(lx, ly); ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.bezierCurveTo(size * 0.6, -size * 0.5, size * 0.6, size * 0.3, 0, size * 0.5);
+    ctx.bezierCurveTo(-size * 0.6, size * 0.3, -size * 0.6, -size * 0.5, 0, -size);
+    ctx.fillStyle = color; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -size); ctx.lineTo(0, size * 0.5);
+    ctx.strokeStyle = '#071426'; ctx.lineWidth = 0.8; ctx.stroke();
+    ctx.restore();
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    frame++;
+
+    // flow lines
+    flowLines.forEach(fl => {
+      fl.offset += fl.speed;
+      ctx.beginPath();
+      for (let x = 0; x < W + 40; x += 40) {
+        const px = x - (fl.offset % 40);
+        const py = fl.y * H;
+        x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#06B6D4'; ctx.globalAlpha = fl.alpha;
+      ctx.setLineDash([20, 20]); ctx.lineWidth = 1; ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    ctx.globalAlpha = 1;
+
+    // gears
+    gears.forEach(g => {
+      g.angle += g.speed;
+      drawGear(ctx, g.x * W, g.y * H, g.r, g.r * 0.45, g.teeth, g.angle, g.color, g.alpha);
+    });
+
+    // leaves
+    leaves.forEach(l => {
+      l.x += l.vx; l.angle += l.spin;
+      if (l.x > 1.05) l.x = -0.05;
+      drawLeaf(ctx, l.x * W, l.y * H, l.size, l.angle, l.color, l.alpha);
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---- HVAC CANVAS ---- */
+(function initHvacCanvas() {
+  const canvas = document.getElementById('hvacCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Color helper
+  const C = { green: '#10B981', cyan: '#06B6D4', navy: '#071426', dim: 'rgba(255,255,255,0.15)', white: '#fff' };
+
+  // Duct path: list of {x,y} for the centerline
+  const ductPath = [
+    {x:60,y:H/2},{x:140,y:H/2},{x:180,y:H/2-60},{x:280,y:H/2-60},
+    {x:280,y:H/2+60},{x:380,y:H/2+60},{x:380,y:H/2-100},{x:520,y:H/2-100},
+    {x:520,y:H/2+80},{x:660,y:H/2+80},{x:700,y:H/2},{x:840,y:H/2}
+  ];
+
+  // Particles flowing through duct
+  let particles = [];
+  function mkP() {
+    return { t: Math.random(), speed: 0.0015 + Math.random() * 0.001, size: Math.random() * 2.5 + 1 };
+  }
+  for (let i = 0; i < 30; i++) particles.push(mkP());
+
+  function getPathPoint(t) {
+    if (t <= 0) return { ...ductPath[0] };
+    if (t >= 1) return { ...ductPath[ductPath.length - 1] };
+    const totalSeg = ductPath.length - 1;
+    const scaled = t * totalSeg;
+    const seg = Math.floor(scaled);
+    const frac = scaled - seg;
+    const p1 = ductPath[seg], p2 = ductPath[seg + 1] || p1;
+    return { x: p1.x + (p2.x - p1.x) * frac, y: p1.y + (p2.y - p1.y) * frac };
+  }
+
+  let fanAngle = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    fanAngle += 0.06;
+
+    // Background
+    ctx.fillStyle = 'rgba(7,20,38,0.0)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw duct pipes (thick)
+    ctx.beginPath();
+    ctx.moveTo(ductPath[0].x, ductPath[0].y);
+    ductPath.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = 'rgba(16,185,129,0.18)';
+    ctx.lineWidth = 28; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = 'rgba(16,185,129,0.35)';
+    ctx.lineWidth = 2; ctx.stroke();
+
+    // AHU box at start
+    const ahuX = 30, ahuY = H / 2 - 45;
+    ctx.fillStyle = 'rgba(6,182,212,0.08)';
+    ctx.fillRect(ahuX, ahuY, 60, 90);
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 1.5;
+    ctx.strokeRect(ahuX, ahuY, 60, 90);
+    ctx.fillStyle = C.cyan; ctx.font = '9px JetBrains Mono';
+    ctx.textAlign = 'center'; ctx.fillText('AHU', ahuX + 30, ahuY - 8);
+
+    // Rotating fan inside AHU
+    ctx.save(); ctx.translate(ahuX + 30, ahuY + 45);
+    for (let b = 0; b < 4; b++) {
+      ctx.save(); ctx.rotate(fanAngle + b * Math.PI / 2);
+      ctx.beginPath();
+      ctx.ellipse(0, -12, 4, 12, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16,185,129,0.6)'; ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fillStyle = C.green; ctx.fill();
+    ctx.restore();
+
+    // Diffusers at end
+    const diffX = 820, diffY = H / 2;
+    for (let d = -2; d <= 2; d++) {
+      ctx.beginPath();
+      ctx.moveTo(diffX, diffY + d * 12);
+      ctx.lineTo(diffX + 20, diffY + d * 20);
+      ctx.strokeStyle = 'rgba(6,182,212,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    ctx.fillStyle = C.cyan; ctx.font = '9px JetBrains Mono';
+    ctx.textAlign = 'left'; ctx.fillText('DIFFUSER', diffX + 8, diffY - 30);
+
+    // Labels
+    const labels = [
+      { x: 230, y: H / 2 - 90, text: 'SUPPLY DUCT' },
+      { x: 380, y: H / 2 + 100, text: 'RETURN' },
+      { x: 600, y: H / 2 - 120, text: 'FILTER SECTION' },
+    ];
+    ctx.font = '8px JetBrains Mono'; ctx.textAlign = 'center';
+    labels.forEach(lb => {
+      ctx.fillStyle = 'rgba(16,185,129,0.5)'; ctx.fillText(lb.text, lb.x, lb.y);
+    });
+
+    // Airflow arrow indicator
+    ctx.save();
+    ctx.font = '10px monospace'; ctx.fillStyle = 'rgba(6,182,212,0.4)';
+    for (let ax = 80; ax < 800; ax += 60) {
+      ctx.fillText('›', ax, H / 2 + 1);
+    }
+    ctx.restore();
+
+    // Flow particles
+    particles.forEach(p => {
+      p.t += p.speed;
+      if (p.t > 1) { p.t = 0; p.speed = 0.0015 + Math.random() * 0.001; }
+      const pt = getPathPoint(p.t);
+      const alpha = p.t < 0.05 ? p.t / 0.05 : p.t > 0.95 ? (1 - p.t) / 0.05 : 1;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(16,185,129,${0.7 * alpha})`;
+      ctx.fill();
+    });
+
+    // Data readouts
+    const now = Date.now();
+    const temp = (21 + Math.sin(now / 5000) * 0.5).toFixed(1);
+    const rh = (45 + Math.sin(now / 7000) * 2).toFixed(0);
+    const ach = '16';
+
+    ctx.fillStyle = 'rgba(7,20,38,0.7)';
+    ctx.beginPath(); ctx.roundRect(W - 170, 16, 150, 80, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(16,185,129,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.fillStyle = C.cyan; ctx.font = '8px JetBrains Mono'; ctx.textAlign = 'left';
+    ctx.fillText('LIVE READINGS', W - 160, 34);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillText(`🌡  Temp    ${temp}°C`, W - 160, 52);
+    ctx.fillText(`💧 RH      ${rh}%`, W - 160, 67);
+    ctx.fillText(`🔄 ACH     ${ach}/hr`, W - 160, 82);
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ---- ABOUT FAN SPIN ---- */
+(function() {
+  const fan = document.getElementById('aboutFan');
+  if (!fan) return;
+  let angle = 0;
+  function spin() {
+    angle += 1.5;
+    fan.style.transform = `rotate(${angle}deg)`;
+    requestAnimationFrame(spin);
+  }
+  spin();
+})();
+
+/* ---- FORM SUBMIT ---- */
+function handleFormSubmit(btn) {
+  btn.textContent = '✓ Message Sent!';
+  btn.style.background = 'linear-gradient(135deg, #059669, #0F766E)';
+  setTimeout(() => {
+    btn.textContent = 'Send Message →';
+    btn.style.background = '';
+  }, 3000);
+}
+
+/* ---- ACTIVE NAV LINK ON SCROLL ---- */
+const sections = document.querySelectorAll('section[id]');
+const navAs = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (scrollY >= s.offsetTop - 120) cur = s.id; });
+  navAs.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + cur ? '#10B981' : '';
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
